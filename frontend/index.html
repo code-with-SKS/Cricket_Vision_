@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f4f5f1" />
+  <title>Cricket Vision | Movement Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/style.css" />
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="masthead">
+      <a class="brand" href="/" aria-label="Cricket Vision home">
+        <span class="brand-symbol" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>CRICKET<span class="brand-light">VISION</span></span>
+      </a>
+      <div class="masthead-right">
+        <span class="edition">MOVEMENT LAB <b>01</b></span>
+        <span class="server-state"><i></i><span>Local analysis ready</span></span>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <p class="kicker"><span></span> VIDEO PERFORMANCE TOOLS</p>
+          <h1 id="page-title">Read the movement.<br /><em>Understand the moment.</em></h1>
+          <p class="hero-summary">Review weight transfer through a side-on cricket clip. Choose a batting or bowling workflow to get started.</p>
+        </div>
+        <div class="hero-stamp" aria-hidden="true">
+          <span class="stamp-ring">CV</span>
+          <span class="stamp-caption">FIELD<br />NOTES&nbsp; / &nbsp;01</span>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="Movement analysis workspace">
+        <div class="workspace-head">
+          <div>
+            <p class="section-index">01 <span>/</span> SELECT WORKFLOW</p>
+            <h2>Choose your analysis</h2>
+          </div>
+          <p class="estimate-note"><span>2D</span> body-position estimate<br />Force is not measured</p>
+        </div>
+
+        <nav class="mode-tabs" aria-label="Choose analysis type" role="tablist">
+          <button class="mode-tab is-active" id="tab-batting" type="button" role="tab" aria-selected="true" aria-controls="panel-batting" data-panel="panel-batting">
+            <span class="tab-index">01</span>
+            <span class="tab-copy"><strong>Batting</strong><small>Track a batter’s weight transfer</small></span>
+            <span class="tab-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button class="mode-tab" id="tab-bowling" type="button" role="tab" aria-selected="false" aria-controls="panel-bowling" data-panel="panel-bowling">
+            <span class="tab-index">02</span>
+            <span class="tab-copy"><strong>Bowling · side view</strong><small>Transfer estimate and run-up speed</small></span>
+            <span class="tab-arrow" aria-hidden="true">↗</span>
+          </button>
+        </nav>
+
+        <section class="analysis-panels" aria-label="Video analysis">
+          <article class="analysis-card" id="panel-batting" role="tabpanel" aria-labelledby="tab-batting">
+            <div class="card-topline">
+              <div class="card-title"><span class="card-index">01</span><div><p class="section-index">BATTER WORKFLOW</p><h3>Batting analysis</h3></div></div>
+              <span class="timing-tag">SLOW-MOTION OUTPUT <b data-speed-badge>3×</b></span>
+            </div>
+            <div class="card-content">
+              <form class="analysis-form" data-mode="batting">
+                <label class="upload" for="batting-video">
+                  <span class="upload-icon" aria-hidden="true">↑</span>
+                  <span class="upload-copy"><strong>Drop a clip here or <u>browse files</u></strong><small>Side-on view · MP4, MOV, AVI, MKV or M4V</small></span>
+                  <span class="file-kind">VIDEO</span>
+                  <input id="batting-video" name="video" type="file" accept="video/mp4,video/quicktime,video/x-msvideo,video/x-matroska,.m4v" required />
+                </label>
+                <div class="form-grid">
+                  <label class="field-label">Athlete name
+                    <input name="athlete_name" type="text" maxlength="28" value="Virat Kohli" />
+                  </label>
+                  <label class="field-label">Batter handedness
+                    <select name="handedness"><option value="right">Right-handed</option><option value="left">Left-handed</option></select>
+                  </label>
+                  <label class="field-label speed-field">Output playback speed
+                    <select name="slow_factor"><option value="1">1× · Real time</option><option value="2">2× · Half speed</option><option value="3" selected>3× · One-third speed</option><option value="4">4× · Quarter speed</option><option value="5">5× · One-fifth speed</option></select>
+                  </label>
+                </div>
+                <button class="run-button" type="submit" disabled><span>Analyse batting</span><b aria-hidden="true">→</b></button>
+              </form>
+              <aside class="result-column" aria-label="Batting analysis status and result">
+                <div class="result-head"><span class="live-mark"></span><span>ANALYSIS OUTPUT</span><span class="result-rule"></span></div>
+                <div class="job-status" aria-live="polite">Choose a clip to begin.</div>
+                <div class="progress" aria-label="Analysis progress"><span></span></div>
+                <div class="result" hidden><video controls playsinline></video><a class="download" download><span>↓</span> Download batting video</a></div>
+                <div class="result-placeholder"><span class="placeholder-glyph" aria-hidden="true">◌</span><strong>Your video will appear here</strong><small>Upload a clip to create a slow-motion movement view.</small></div>
+              </aside>
+            </div>
+          </article>
+
+          <article class="analysis-card" id="panel-bowling" role="tabpanel" aria-labelledby="tab-bowling" hidden>
+            <div class="card-topline">
+              <div class="card-title"><span class="card-index">02</span><div><p class="section-index">BOWLER WORKFLOW</p><h3>Bowling analysis</h3></div></div>
+              <span class="timing-tag">SLOW-MOTION OUTPUT <b data-speed-badge>3×</b></span>
+            </div>
+            <div class="card-content">
+              <form class="analysis-form" data-mode="bowling">
+                <label class="upload" for="bowling-video">
+                  <span class="upload-icon" aria-hidden="true">↑</span>
+                  <span class="upload-copy"><strong>Drop a clip here or <u>browse files</u></strong><small>Side-on view · MP4, MOV, AVI, MKV or M4V</small></span>
+                  <span class="file-kind">VIDEO</span>
+                  <input id="bowling-video" name="video" type="file" accept="video/mp4,video/quicktime,video/x-msvideo,video/x-matroska,.m4v" required />
+                </label>
+                <div class="form-grid">
+                  <label class="field-label">Athlete name
+                    <input name="athlete_name" type="text" maxlength="28" value="Mitchell Starc" />
+                  </label>
+                  <label class="field-label">Bowling arm
+                    <select name="bowling_arm"><option value="left" selected>Left-arm</option><option value="right">Right-arm</option></select>
+                  </label>
+                  <label class="field-label speed-field">Output playback speed
+                    <select name="slow_factor"><option value="1">1× · Real time</option><option value="2">2× · Half speed</option><option value="3" selected>3× · One-third speed</option><option value="4">4× · Quarter speed</option><option value="5">5× · One-fifth speed</option></select>
+                  </label>
+                </div>
+                <button class="run-button" type="submit" disabled><span>Analyse bowling</span><b aria-hidden="true">→</b></button>
+              </form>
+              <aside class="result-column" aria-label="Bowling analysis status and result">
+                <div class="result-head"><span class="live-mark"></span><span>ANALYSIS OUTPUT</span><span class="result-rule"></span></div>
+                <div class="job-status" aria-live="polite">Choose a clip to begin.</div>
+                <div class="progress" aria-label="Analysis progress"><span></span></div>
+                <div class="result" hidden><video controls playsinline></video><a class="download" download><span>↓</span> Download bowling video</a></div>
+                <div class="result-placeholder"><span class="placeholder-glyph" aria-hidden="true">◌</span><strong>Your video will appear here</strong><small>Run-up speed follows original timing inside the replay.</small></div>
+              </aside>
+            </div>
+          </article>
+        </section>
+
+        <footer class="page-footer"><span>CRICKET VISION <b>·</b> LOCAL VIDEO ANALYSIS</span><p>Movement is estimated from image-space landmarks. Camera angle, occlusion and pose detection affect the result; the graphic does not measure foot pressure.</p></footer>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
+
+

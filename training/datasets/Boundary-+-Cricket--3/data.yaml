@@ -1,0 +1,13 @@
+names:
+- boundary line
+- cricket-ball
+nc: 2
+roboflow:
+  license: CC BY 4.0
+  project: boundary-cricket
+  url: https://universe.roboflow.com/pirai-hgb3d/boundary-cricket/dataset/3
+  version: 3
+  workspace: pirai-hgb3d
+test: ../test/images
+train: ../train/images
+val: ../valid/images
