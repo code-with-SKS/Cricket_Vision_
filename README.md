@@ -31,7 +31,7 @@ The Streamlit interface is in `streamlit_app.py`. Run it locally with:
 
 To publish it with Streamlit Community Cloud, connect your GitHub account at <https://share.streamlit.io>, create an app from this repository's `main` branch, and set the app file to `streamlit_app.py`. The app downloads the pose checkpoint when first needed. Video analysis runs on the cloud server; use short clips because processing can be slow on CPU.
 
-`packages.txt` installs the Linux OpenCV runtime library used by Community Cloud.
+`packages.txt` installs the Linux OpenCV runtime libraries used by Community Cloud.
 
 ## Workflows
 
