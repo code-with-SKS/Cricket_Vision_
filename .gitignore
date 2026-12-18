@@ -16,12 +16,12 @@ runs/
 tmp/
 archives/
 frontend/uploads/
+training/datasets/
 training/**/*.jpg
 training/**/*.jpeg
 training/**/*.png
 training/**/*.zip
 models/*.pt
-!models/yolov8n-pose.pt
 
 # Local editor configuration
 .vscode/
