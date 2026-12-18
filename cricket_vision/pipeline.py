@@ -46,7 +46,7 @@ def run_boundary_analysis(
     critical_frame_image = None
     processed = 0
 
-    # Pass 1: stream once, track, and record everything needed for the verdict.
+
     for idx, frame in video_io.iter_frames(video_path):
         processed += 1
         detections = detector.detect(frame)
@@ -63,12 +63,11 @@ def run_boundary_analysis(
 
     result = region.analyse(tracker.history)
 
-    # Pass 2: re-write the annotated video with the final overlay on the
-    # critical frame (we know the verdict only after the full pass).
+
     if result.critical_frame is not None:
         _annotate_critical(video_path, output_path, region, tracker, cfg, result, meta)
 
-    # Extract the critical-frame still for the report / deliverables.
+
     if result.critical_frame is not None:
         for idx, frame in video_io.iter_frames(video_path):
             if idx == result.critical_frame:
@@ -101,7 +100,7 @@ def _annotate_critical(video_path, output_path, region, tracker, cfg, result, me
         viz.draw_trail(frame, tracker.history, cfg.trail_length)
         if idx == result.critical_frame:
             viz.draw_critical_marker(frame, result.contact_point, result.verdict)
-            # freeze the frame a little by writing it a few times
+
             for _ in range(8):
                 writer.write(frame.copy())
         else:

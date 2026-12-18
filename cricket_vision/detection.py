@@ -34,12 +34,12 @@ class BallDetector:
         if cfg.mode == "yolo":
             self._model = self._load_yolo(cfg.model_path)
 
-    # ------------------------------------------------------------------ #
+
     @staticmethod
     def _load_yolo(model_path: Optional[str]):
         try:
-            from ultralytics import YOLO  # heavy import, only if requested
-        except ImportError as exc:  # pragma: no cover
+            from ultralytics import YOLO
+        except ImportError as exc:
             raise ImportError(
                 "ultralytics is not installed. Run: pip install ultralytics"
             ) from exc
@@ -47,19 +47,19 @@ class BallDetector:
             raise ValueError("mode='yolo' requires a model_path")
         return YOLO(model_path)
 
-    # ------------------------------------------------------------------ #
+
     def detect(self, frame: np.ndarray) -> List[Detection]:
         if self.cfg.mode == "yolo":
             return self._detect_yolo(frame)
         return self._detect_classical(frame)
 
-    # ------------------------------------------------------------------ #
+
     def _detect_classical(self, frame: np.ndarray) -> List[Detection]:
         hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
         mask = cv2.inRange(hsv, np.array(self.cfg.hsv_lower), np.array(self.cfg.hsv_upper))
         mask |= cv2.inRange(hsv, np.array(self.cfg.hsv_lower2), np.array(self.cfg.hsv_upper2))
-        # CLOSE (not OPEN): fills thin holes such as a ball's seam or a 1px
-        # highlight ring, so the blob stays a solid disc.
+
+
         mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
 
         contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
@@ -71,7 +71,7 @@ class BallDetector:
             (x, y), radius = cv2.minEnclosingCircle(c)
             if not (self.cfg.min_radius <= radius <= self.cfg.max_radius):
                 continue
-            # Circularity from the convex hull is robust to seams/notches.
+
             hull = cv2.convexHull(c)
             hull_area = cv2.contourArea(hull)
             hull_perimeter = cv2.arcLength(hull, True)
@@ -89,7 +89,7 @@ class BallDetector:
 
         if not self.cfg.use_hough_fallback:
             return []
-        # Optional fallback: Hough circles (helps with white / low-saturation balls)
+
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
         gray = cv2.medianBlur(gray, 5)
         circles = cv2.HoughCircles(
@@ -102,7 +102,7 @@ class BallDetector:
             return [Detection(float(x), float(y), float(r), 0.5)]
         return []
 
-    # ------------------------------------------------------------------ #
+
     def _detect_yolo(self, frame: np.ndarray) -> List[Detection]:
         results = self._model.predict(frame, conf=self.cfg.conf_threshold, verbose=False)
         out: List[Detection] = []

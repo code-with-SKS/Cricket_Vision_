@@ -23,7 +23,7 @@ def draw_boundary(frame: np.ndarray, region: BoundaryRegion) -> None:
 def draw_trail(frame: np.ndarray, history: List[TrackPoint], trail_length: int) -> None:
     recent = history[-trail_length:]
     for a, b in zip(recent[:-1], recent[1:]):
-        # coasted segments drawn dashed/dim to show prediction vs. measurement
+
         color = YELLOW if b.measured else (140, 140, 140)
         cv2.line(frame, (int(a.x), int(a.y)), (int(b.x), int(b.y)), color, 2)
 
@@ -62,7 +62,7 @@ def draw_panel(frame: np.ndarray, lines: List[str], origin=(12, 26)) -> None:
 def draw_verdict_banner(frame: np.ndarray, shot_label: str, verdict: str, inside: bool) -> None:
     """Full-width banner across the top with the shot label and verdict."""
     h, w = frame.shape[:2]
-    bar = (40, 160, 40) if inside else (40, 40, 200)   # green inside / red outside
+    bar = (40, 160, 40) if inside else (40, 40, 200)
     cv2.rectangle(frame, (0, 0), (w, 62), bar, -1)
     cv2.putText(frame, shot_label, (14, 26), FONT, 0.6, WHITE, 2)
     big = f"VERDICT: {verdict}"

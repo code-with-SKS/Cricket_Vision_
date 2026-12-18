@@ -24,7 +24,7 @@ class BallCandidate:
     y: float
     radius: float
     score: float
-    kind: str          # "red" | "white"
+    kind: str
 
 
 def _field_mask(hsv: np.ndarray) -> np.ndarray:
@@ -88,7 +88,6 @@ def detect_balls(
             out.append(BallCandidate(float(x), float(y), float(r), float(score), kind))
     out.sort(key=lambda b: b.score, reverse=True)
     return out
-
 
 
 def pick_nearest(candidates: List[BallCandidate],

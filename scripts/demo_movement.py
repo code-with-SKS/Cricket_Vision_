@@ -10,7 +10,7 @@ Run:  python scripts/demo_movement.py
 import os
 import sys
 
-import numpy as np 
+import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -28,7 +28,7 @@ def synthetic_keypoints():
     frames = []
     for i in range(N):
         t = i / (N - 1)
-        shift = 70 / (1 + np.exp(-10 * (t - 0.5)))      # back foot -> front foot
+        shift = 70 / (1 + np.exp(-10 * (t - 0.5)))
         hip_x = 300 + shift + rng.normal(0, 1.2)
         kp = {
             "left_shoulder": (hip_x - 20, 160), "right_shoulder": (hip_x + 20, 160),
@@ -81,4 +81,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-    

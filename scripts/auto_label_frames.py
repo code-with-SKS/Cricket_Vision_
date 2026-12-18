@@ -136,13 +136,13 @@ def main():
                     cid = 1
                 else:
                     continue
-                # Roboflow returns center/size in pixels. Clip boxes to the image.
+
                 x1, y1 = max(0.0, x - bw / 2), max(0.0, y - bh / 2)
                 x2, y2 = min(float(w), x + bw / 2), min(float(h), y + bh / 2)
                 if x2 <= x1 or y2 <= y1:
                     continue
                 lines.append(f"{cid} {(x1+x2)/(2*w):.6f} {(y1+y2)/(2*h):.6f} {(x2-x1)/w:.6f} {(y2-y1)/h:.6f}")
-            if lines:                       # keep only frames with something in them
+            if lines:
                 name = f"frame_{i:05d}"
                 if not cv2.imwrite(os.path.join(raw_img, name + ".jpg"), frame):
                     cap.release()
@@ -155,8 +155,7 @@ def main():
         i += 1
     cap.release()
 
-    # Keep adjacent video frames together: a random split leaks near-duplicates
-    # across train and validation and makes the reported score misleading.
+
     names = sorted(os.path.splitext(f)[0] for f in os.listdir(raw_img))
     if len(names) < 2:
         raise SystemExit("Fewer than two frames received usable labels; cannot make train/validation splits")

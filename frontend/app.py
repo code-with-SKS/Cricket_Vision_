@@ -105,7 +105,7 @@ def run_weight_transfer(job_id: str, mode: str, source: Path, output_name: str,
         front_foot = "left" if handedness == "right" else "right"
     else:
         role = "bowler"
-        # For the usual bowling action, the front foot is opposite the bowling arm.
+
         front_foot = "right" if bowling_arm == "left" else "left"
 
     script_name = ("mark_batter_weight_transfer.py" if mode == "batting"
@@ -169,10 +169,6 @@ def run_weight_transfer(job_id: str, mode: str, source: Path, output_name: str,
 @app.route("/")
 def index():
     return send_from_directory(HERE, "index.html")
-
-
-
-
 
 
 @app.route("/style.css")
@@ -272,7 +268,7 @@ def pose_progress(job_id: str):
 
 
 if __name__ == "__main__":
-    # Listen on the local network so a phone on the same Wi-Fi can open the app.
+
     app.run(host="0.0.0.0", port=5000, debug=False, threaded=True)
 
 

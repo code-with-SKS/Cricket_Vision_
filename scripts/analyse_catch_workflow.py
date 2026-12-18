@@ -55,7 +55,7 @@ def main():
     tmp = os.path.join(outdir, f"{base}_wf_raw.mp4")
     final = os.path.join(outdir, f"{base}_wf.mp4")
 
-    # pass 1: detect everything, find the crossing frame
+
     recs = {}
     sides = []
     cap = cv2.VideoCapture(args.video)
@@ -88,7 +88,7 @@ def main():
         print("Too few frames with both fielder and rope detected.")
         sys.exit(1)
 
-    # field side = the side the fielder is on at the start
+
     early = sides[:max(3, len(sides) // 5)]
     field_sign = 1 if np.median(early) >= 0 else -1
     six_frame = None
@@ -105,7 +105,7 @@ def main():
         sys.exit(1)
     print(f"Auto-detected SIX frame: {six_frame}")
 
-    # pass 2: render
+
     writer = video_io.make_writer(tmp, meta)
     cap = cv2.VideoCapture(args.video)
     j = 0

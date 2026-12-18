@@ -61,9 +61,7 @@ class LocalBoundary:
         r = self.model.predict(frame, conf=self.conf, verbose=False)[0]
         names = r.names if hasattr(r, "names") else {}
 
-        # A segmentation checkpoint gives an actual rope mask. Keep its
-        # contour for drawing, and fit a line to the contour only for callers
-        # that still need the legacy two-point boundary interface.
+
         masks = getattr(r, "masks", None)
         if masks is not None and getattr(r, "boxes", None) is not None:
             mask_data = masks.data.cpu().numpy()
@@ -105,8 +103,8 @@ class LocalBoundary:
         fitted = _line_from_points(pts)
         if fitted is not None:
             return fitted
-        # A single detection still gives a useful approximate rope direction.
-        # Use the long axis through the box center, as the web workflow does.
+
+
         if boxes:
             x1, y1, x2, y2 = max(boxes, key=lambda b: (b[2] - b[0]) * (b[3] - b[1]))
             if (x2 - x1) >= (y2 - y1):

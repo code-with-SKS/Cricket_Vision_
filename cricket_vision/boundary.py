@@ -31,8 +31,8 @@ class BoundaryResult:
     contact_point: Optional[Tuple[float, float]]
     closest_frame: int
     closest_distance: float
-    verdict: str            # "INSIDE", "OUTSIDE (over boundary)", "NO CROSSING"
-    margin_px: float        # signed distance at the critical frame
+    verdict: str
+    margin_px: float
 
 
 class BoundaryRegion:
@@ -41,7 +41,7 @@ class BoundaryRegion:
             raise ValueError("Boundary polygon needs at least 3 points")
         self.polygon = np.array(polygon, dtype=np.float32)
 
-    # ------------------------------------------------------------------ #
+
     def contains(self, point: Tuple[float, float]) -> bool:
         return cv2_point_polygon_test(self.polygon, point) >= 0
 
@@ -71,7 +71,7 @@ class BoundaryRegion:
                 return (float(hit[0]), float(hit[1]))
         return None
 
-    # ------------------------------------------------------------------ #
+
     def analyse(self, history: List[TrackPoint]) -> BoundaryResult:
         if not history:
             return BoundaryResult(False, None, None, -1, float("inf"), "NO DATA", 0.0)
@@ -118,7 +118,6 @@ class BoundaryRegion:
         )
 
 
-# ---------------------------------------------------------------------- #
 def cv2_point_polygon_test(polygon: np.ndarray, point: Tuple[float, float]) -> float:
     """Point-in-polygon test; >=0 means inside/on the polygon."""
     import cv2

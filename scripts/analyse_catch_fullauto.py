@@ -92,7 +92,7 @@ def main():
     if args.stride < 1:
         ap.error("--stride must be at least 1")
 
-    # boundary backend
+
     if args.boundary_model:
         boundary = LocalBoundary(args.boundary_model, class_names=["boundary"])
     elif args.roboflow_key:
@@ -116,7 +116,7 @@ def main():
     tmp = os.path.join(outdir, f"{base}_fullauto_raw.mp4")
     final = os.path.join(outdir, f"{base}_fullauto.mp4")
 
-    # --- pass 1: detect everything, decide field side, find crossing ---
+
     recs = {}
     sides = []
     i = 0
@@ -162,8 +162,7 @@ def main():
         i += 1
     cap.release()
 
-    # Infer the field side from the early valid observations, then require two
-    # consecutive sampled observations beyond the rope to avoid one-frame noise.
+
     crossing_frame = None
     valid_sides = [r["side"] for r in recs.values() if r.get("side") is not None]
     six_frame = None
@@ -195,16 +194,14 @@ def main():
                     crossing_frame = opposite_start
                     break
 
-    # Approximate possession by checking whether the ball detection overlaps
-    # the fielder's upper body at the crossing or in either preceding sample.
-    # This is a visual estimate, not proof of hand contact.
+
     if crossing_frame is not None:
         prior_samples = [n for n in sorted(recs) if n <= crossing_frame][-3:]
         grounded = [n for n in sorted(recs) if n <= crossing_frame and recs[n]["ball_grounded"]]
         repeated_ground = any(b - a <= args.stride * 3 for a, b in zip(grounded, grounded[1:]))
         if repeated_ground:
-            # The ball having touched ground is not a four until it reaches
-            # the boundary; freeze on the boundary crossing itself.
+
+
             four_frame = crossing_frame
         elif any(recs[n]["ball_with_fielder"] for n in prior_samples):
             six_frame = crossing_frame
@@ -213,7 +210,7 @@ def main():
     else:
         print("No sustained fielder-boundary crossing detected; rendering annotated clip.")
 
-    # --- pass 2: render ---
+
     writer = video_io.make_writer(tmp, meta)
     cap = cv2.VideoCapture(args.video)
     j = 0
@@ -223,8 +220,8 @@ def main():
             break
         d = recs.get(j)
         if d:
-            # Keep person and ball detections visible for review, but do not
-            # draw the boundary mask/line on the output frames.
+
+
             if d["box"] is not None:
                 x1, y1, x2, y2 = [int(v) for v in d["box"]]
                 cv2.rectangle(f, (x1, y1), (x2, y2), (60, 220, 60), 3)

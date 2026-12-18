@@ -82,7 +82,7 @@ def main():
     tmp = os.path.join(outdir, f"{base}_auto_raw.mp4")
     final = os.path.join(outdir, f"{base}_auto.mp4")
 
-    # --- pass 1: track fielder/ball and find a possible field-boundary crossing ---
+
     cap = cv2.VideoCapture(args.video)
     ref_gray = None
     cum = np.array([0.0, 0.0])
@@ -117,7 +117,7 @@ def main():
             recs[i] = {"box": box, "ball": ball[1] if ball else None}
 
             if box is not None:
-                # polygon shifted by the accumulated camera pan
+
                 poly = (poly0 + cum).astype(np.float32)
                 fx, fy = foot_of(box)
                 inside = cv2.pointPolygonTest(poly.reshape(-1, 1, 2), (float(fx), float(fy)), False) >= 0
@@ -131,7 +131,7 @@ def main():
         sys.exit(1)
     print(f"Possible fielder boundary crossing at frame: {crossing_frame}")
 
-    # --- pass 2: render ---
+
     writer = video_io.make_writer(tmp, meta)
     cap = cv2.VideoCapture(args.video)
     j = 0

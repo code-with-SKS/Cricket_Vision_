@@ -1,6 +1,5 @@
-# Roboflow Boundary + Cricket dataset downloaded by scripts/download_boundary_dataset.py
-# Run training from the project root:
-#   .\.venv\Scripts\python.exe training\train_boundary.py --data training\boundary.yaml --epochs 50
+
+
 
 path: training/datasets/Boundary-+-Cricket--3
 train: train/images

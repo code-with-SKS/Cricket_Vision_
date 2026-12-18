@@ -23,7 +23,7 @@ class TrackPoint:
     frame: int
     x: float
     y: float
-    measured: bool          # True if a real detection corrected the filter
+    measured: bool
 
 
 class BallTracker:
@@ -44,7 +44,7 @@ class BallTracker:
         self.missed = 0
         self.history: List[TrackPoint] = []
 
-    # ------------------------------------------------------------------ #
+
     def step(self, detections: List[Detection], frame_idx: int) -> Optional[TrackPoint]:
         if not self.initialized:
             if not detections:
@@ -72,12 +72,12 @@ class BallTracker:
             if self.missed > self.cfg.max_missed:
                 self.initialized = False
                 return None
-            point = TrackPoint(frame_idx, px, py, False)  # coasted
+            point = TrackPoint(frame_idx, px, py, False)
 
         self.history.append(point)
         return point
 
-    # ------------------------------------------------------------------ #
+
     def _associate(self, detections: List[Detection], px: float, py: float) -> Optional[Detection]:
         best, best_d = None, self.cfg.gate_distance
         for d in detections:
@@ -86,4 +86,3 @@ class BallTracker:
                 best, best_d = d, dist
         return best
 
-    

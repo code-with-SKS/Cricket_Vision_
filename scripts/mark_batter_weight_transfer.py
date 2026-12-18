@@ -24,8 +24,7 @@ from ultralytics import YOLO
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MODEL = ROOT / "models" / "yolov8n-pose.pt"
 
-# Ultralytics COCO-17: nose=0 (head proxy), shoulders=5/6, elbows=7/8,
-# hips=11/12, knees=13/14, ankles=15/16.
+
 LANDMARKS = {
     "shoulders": (5, 6),
     "elbows": (7, 8),
@@ -52,14 +51,13 @@ KEYPOINT_COLOR = {point: color for name, points in LANDMARKS.items()
                   for point in points for color in (COLORS[name],)}
 
 
-# Joints that must be visible for a detection to count as a real, full-body batter.
 CORE_JOINTS = (5, 6, 11, 12, 13, 14, 15, 16)
-MIN_CORE_VISIBLE = 6      # of the 8 core joints
-EDGE_MARGIN = 0.012       # fraction of frame; people cut off by the edge are rejected
-LOCK_FRAMES = 4           # consecutive valid frames before a batter is drawn
-BIAS_HOLD_FRAMES = 10     # keep the last bar value this long after the batter is lost
-LOST_RESET_FRAMES = 4     # drop smoothed pose after this many frames without a batter
-CUT_THRESHOLD = 0.5       # histogram distance that counts as a camera cut
+MIN_CORE_VISIBLE = 6
+EDGE_MARGIN = 0.012
+LOCK_FRAMES = 4
+BIAS_HOLD_FRAMES = 10
+LOST_RESET_FRAMES = 4
+CUT_THRESHOLD = 0.5
 
 
 def is_valid_batter(box, keypoint_conf, width: int, height: int,
@@ -105,7 +103,7 @@ def choose_batter(result, width: int, height: int, threshold: float = 0.25) -> i
         lower_body_bonus = cy / max(1.0, height)
         visible = 1.0
         if keypoint_conf is not None:
-            # Reward full, pose-visible players over partially cropped people.
+
             visible = float(np.mean(keypoint_conf[idx, [5, 6, 11, 12, 13, 14, 15, 16]] > 0.20))
         score = (box_h / height) + 0.45 * (box_w * box_h / (width * height))
         score += 0.16 * lower_body_bonus + 0.18 * visible - 0.20 * center_penalty
@@ -128,7 +126,7 @@ def draw_pose(frame: np.ndarray, points: np.ndarray, confidence: np.ndarray,
         cv2.line(layer, p1, p2, (255, 255, 255), line_width, cv2.LINE_AA)
     cv2.addWeighted(layer, 0.78, frame, 0.22, 0, dst=frame)
 
-    # White joint dots with a dark outline remain visible against bright kits.
+
     for idx in KEYPOINT_COLOR:
         if confidence[idx] < threshold:
             continue
@@ -158,8 +156,8 @@ def smooth_pose_points(current: np.ndarray, confidence: np.ndarray,
             smoothed[idx] = point
         else:
             movement = float(np.linalg.norm(point - previous[idx]))
-            # Strong smoothing for small detector jitter; reduce it as the joint
-            # moves quickly so the overlay does not visibly lag behind.
+
+
             alpha = 0.28 + 0.52 * min(1.0, movement / motion_scale)
             smoothed[idx] = previous[idx] + alpha * (point - previous[idx])
         gaps[idx] = 0
@@ -169,7 +167,7 @@ def smooth_pose_points(current: np.ndarray, confidence: np.ndarray,
 def front_foot_position_bias(points: np.ndarray, confidence: np.ndarray,
                              threshold: float, front_foot: str) -> float:
     """Project pelvis position between rear/front ankles (0 rear, 1 front)."""
-    # COCO keypoints: left ankle=15, right ankle=16.
+
     front_ankle, rear_ankle = ((15, 16) if front_foot == "left" else (16, 15))
     needed = (front_ankle, rear_ankle, 11, 12)
     if any(i >= len(points) or confidence[i] < threshold for i in needed):
@@ -217,11 +215,11 @@ def draw_transfer_graphic(frame: np.ndarray, front_bias: float,
     by1, by2 = y + round(82 * scale), y + round(110 * scale)
     cv2.rectangle(frame, (bx1, by1), (bx2, by2), (202, 211, 222), -1, cv2.LINE_AA)
     if np.isfinite(front_bias):
-        # Use the full ankle-to-ankle pelvis projection as the position estimate,
-        # matching the earlier transfer calculation; this is not foot force.
+
+
         if estimate_profile == "virat":
-            # Reference calibration: keep the estimate dynamic around the
-            # observed transfer range without forcing it to stop at 80%.
+
+
             front_pct = int(round(50 + (front_bias - 0.5) * 65))
         else:
             front_pct = int(np.clip(round(front_bias * 100.0), 0, 100))
@@ -323,10 +321,10 @@ def main() -> int:
     smoothed_points: np.ndarray | None = None
     smoothed_track_id: int | None = None
     joint_gaps = np.zeros(17, dtype=np.int32)
-    stable_count = 0          # consecutive frames the same valid batter was seen
+    stable_count = 0
     last_track_id: int | None = None
-    missed_frames = 0         # frames in a row with no drawable batter
-    bias_gap = 0              # frames in a row without a fresh bias reading
+    missed_frames = 0
+    bias_gap = 0
     prev_signature: np.ndarray | None = None
     front_foot = args.front_foot or ("left" if args.handedness == "right" else "right")
 
@@ -382,7 +380,7 @@ def main() -> int:
                     selected = choose_batter(result, width, height, args.confidence)
                     if selected is not None and track_ids is not None:
                         target_id = int(track_ids[selected])
-            # A tracked person only counts when the pose is a real full-body batter.
+
             if selected is not None and not is_valid_batter(
                     boxes_all[selected],
                     keypoint_conf_all[selected] if keypoint_conf_all is not None else None,
@@ -435,7 +433,7 @@ def main() -> int:
                 if missed_frames > LOST_RESET_FRAMES:
                     smoothed_points = None
                     joint_gaps[:] = 0
-            # Never show a stale value: blank the meter once readings stop.
+
             if bias_gap > BIAS_HOLD_FRAMES:
                 smoothed_bias = float("nan")
             draw_transfer_graphic(frame, smoothed_bias, athlete_name, estimate_profile)

@@ -95,7 +95,7 @@ class RoboflowWorkflow:
                     preds.append(Det(cls, x, y, w, h, conf))
         return preds
 
-    # helpers -----------------------------------------------------------------
+
     @staticmethod
     def pick(preds: List[Det], name: str) -> Optional[Det]:
         cands = [p for p in preds if name in p.cls]
@@ -106,7 +106,7 @@ class RoboflowWorkflow:
     @staticmethod
     def rope_line(rope: Det) -> Tuple[Tuple[float, float], Tuple[float, float]]:
         """A boundary-rope box -> a line along its long axis."""
-        if rope.h >= rope.w:                      # vertical-ish rope
+        if rope.h >= rope.w:
             return ((rope.x, rope.y - rope.h / 2), (rope.x, rope.y + rope.h / 2))
         return ((rope.x - rope.w / 2, rope.y), (rope.x + rope.w / 2, rope.y))
 

@@ -16,24 +16,24 @@ from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 
-try:  # optional dependency
-    import mediapipe as mp  # type: ignore
+try:
+    import mediapipe as mp
     _HAS_MEDIAPIPE = True
-except Exception:  # pragma: no cover
+except Exception:
     mp = None
     _HAS_MEDIAPIPE = False
 
 from .config import PoseConfig
 
 
-Keypoints = Dict[str, Tuple[float, float]]  # name -> (x, y) in pixels
+Keypoints = Dict[str, Tuple[float, float]]
 
 
 @dataclass
 class MovementAnalysis:
     available: bool
     phases: List[str] = field(default_factory=list)
-    transfer_direction: str = "unknown"      # "front foot" / "back foot" / "neutral"
+    transfer_direction: str = "unknown"
     transfer_frame: Optional[int] = None
     com_series: List[Tuple[int, float]] = field(default_factory=list)
     note: str = ""
@@ -108,12 +108,12 @@ class WeightTransferAnalyzer:
         elif net_shift < -8:
             direction = "back foot"
 
-        # Phase split by thirds of the tracked window (prep / movement / execution)
+
         n = len(com_series)
         third = max(1, n // 3)
         phases = ["preparation"] * third + ["movement"] * third + ["execution"] * (n - 2 * third)
 
-        # Frame of peak horizontal velocity = moment of transfer
+
         vel = np.abs(np.diff(xs)) if n > 1 else np.array([0.0])
         peak = int(np.argmax(vel)) if len(vel) else 0
         transfer_frame = com_series[min(peak, n - 1)][0]

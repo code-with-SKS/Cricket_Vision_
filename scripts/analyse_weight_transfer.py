@@ -19,8 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 SKELETON = (
-    # Ultralytics YOLO pose uses the 17 COCO keypoints:
-    # shoulders 5/6, hips 11/12, knees 13/14, ankles 15/16.
+
+
     (5, 6), (5, 11), (6, 12), (11, 12),
     (11, 13), (13, 15), (12, 14), (14, 16),
 )
@@ -47,7 +47,7 @@ def balance_proxy(points: np.ndarray, conf: np.ndarray, threshold: float,
     This is the projection of the hip midpoint onto the line between ankle
     centers. It describes body position only and must not be read as force.
     """
-    # COCO order: left/right hip 11/12, knee 13/14, ankle 15/16.
+
     required = (11, 12, 15, 16)
     if any(conf[i] < threshold for i in required):
         return None
@@ -59,7 +59,7 @@ def balance_proxy(points: np.ndarray, conf: np.ndarray, threshold: float,
     denom = float(np.dot(axis, axis))
     if denom < 25.0:
         return None
-    # Projection 0 means hips over the back ankle; 1 means over the front.
+
     ratio = float(np.dot(hip_mid - back_ankle, axis) / denom)
     return float(np.clip(ratio, 0.0, 1.0) * 100.0)
 
@@ -88,7 +88,7 @@ def draw_gauge(frame: np.ndarray, front_pct: float | None,
     if smooth_pct is not None:
         back_pct = 100.0 - smooth_pct
         split = int(bar_w * back_pct / 100.0)
-        # Back proxy is shown on the left; front proxy fills the remainder.
+
         cv2.rectangle(frame, (bar_x, bar_y), (bar_x + split, bar_y + bar_h),
                       (35, 164, 230), -1)
         cv2.rectangle(frame, (bar_x + split, bar_y), (bar_x + bar_w, bar_y + bar_h),
@@ -175,7 +175,7 @@ def main() -> int:
                                    verbose=False, device=None)[0]
             estimate = None
             if result.keypoints is not None and len(result.keypoints.xy) > 0:
-                # Choose the detected person with the largest box, usually the batter.
+
                 if result.boxes is not None and len(result.boxes) > 0:
                     boxes = result.boxes.xyxy.cpu().numpy()
                     person_idx = int(np.argmax((boxes[:, 2] - boxes[:, 0]) *

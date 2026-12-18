@@ -49,7 +49,7 @@ def draw_elbow_fan(frame: np.ndarray, elbow_xy: tuple[int, int],
     h, w = frame.shape[:2]
     radius = int(np.clip(body_height * 0.34, min(h, w) * 0.10, min(h, w) * 0.30))
     cx, cy = elbow_xy
-    # Keep an open fan behind/around the arm instead of a full halo around the bowler.
+
     start = arm_direction - math.radians(145)
     finish = arm_direction + math.radians(35)
     overlay = frame.copy()
@@ -158,8 +158,8 @@ def main() -> int:
                                (210, 110, 180), 2, cv2.LINE_AA)
                     if not runup_complete:
                         runup_elbow_points.append(p2)
-                        # Treat a sustained bowling-arm rise as the start of delivery,
-                        # ending the run-up trail rather than using speed to move the marker.
+
+
                         if pts[wrist][1] < pts[shoulder][1] - 8:
                             above_shoulder_frames += 1
                         else:
@@ -168,7 +168,7 @@ def main() -> int:
                             runup_complete = True
                             runup_elbow_points.clear()
 
-            # Preserve a blue/purple dotted trace of the elbow throughout the run-up.
+
             if not runup_complete:
                 dot_radius = max(2, round(height * 0.007))
                 for dot_i, dot_xy in enumerate(runup_elbow_points):
@@ -181,7 +181,7 @@ def main() -> int:
                     first, last = center_history[0], center_history[-1]
                     elapsed = (len(center_history) - 1) / fps
                     if elapsed > 0:
-                        # 1.8 m is an assumed height scale; this is a rough image estimate.
+
                         px_per_second = math.hypot(last[0] - first[0], last[1] - first[1]) / elapsed
                         mean_height = float(np.mean([item[2] for item in center_history]))
                         speed_kmh = px_per_second * 1.8 / mean_height * 3.6

@@ -72,9 +72,8 @@ def track_seeded_bat(grays: list[np.ndarray], seed_index: int,
                                       points.reshape(-1, 2), axis=1)
             step_size = np.linalg.norm(moved.reshape(-1, 2) -
                                       points.reshape(-1, 2), axis=1)
-            # Reject optical-flow jumps and points that do not return close to
-            # their origin. It is better to show an untracked gap than a false
-            # bat path on fast, blurred swing frames.
+
+
             valid = (status.reshape(-1).astype(bool) &
                      back_status.reshape(-1).astype(bool) &
                      (fb_error <= 3.0) & (step_size <= 50.0))
@@ -132,8 +131,8 @@ def draw_panel(frame: np.ndarray, speed: float, peak: float, source_fps: float,
 
 def paint_bat_track(frame: np.ndarray, points: np.ndarray | None,
                     history: list[tuple[int, int]]) -> None:
-    # The colored sweep is the tracked bat-tip path from this clip, not a fixed
-    # decorative fan. It fades to emphasize the latest section of the swing.
+
+
     if len(history) >= 2:
         tail = history[-22:]
         for j in range(1, len(tail)):
@@ -146,8 +145,8 @@ def paint_bat_track(frame: np.ndarray, points: np.ndarray | None,
                 cv2.circle(frame, tail[j], 4, color, -1, cv2.LINE_AA)
     if points is None:
         return
-    # Source ordering is tip, middle, handle. Draw only when all three features
-    # exist in the current frame; no artificial pose/markers are synthesized.
+
+
     tip, middle, handle = [tuple(np.round(p).astype(int)) for p in points]
     cv2.line(frame, handle, tip, (230, 185, 58), 5, cv2.LINE_AA)
     cv2.circle(frame, handle, 8, (205, 105, 210), -1, cv2.LINE_AA)
@@ -191,7 +190,7 @@ def main() -> int:
                          [args.handle_x, args.handle_y]], dtype=np.float32)
     points_small = raw_seed * tracking_scale
     tracks_small = track_seeded_bat(grays, seed, points_small)
-    # The tracking frames are half-size; scale the points back to the source.
+
     tracks = [None if row is None else row.reshape(-1, 2) / tracking_scale
               for row in tracks_small]
 
@@ -220,7 +219,7 @@ def main() -> int:
             paint_bat_track(frame, tracked, history)
         peak = max(instantaneous) if instantaneous else math.nan
         draw_panel(frame, speed, peak, fps, out_fps)
-        # Keep a small unobtrusive source-time readout to make review repeatable.
+
         timestamp = (first + i) / fps
         cv2.putText(frame, f"SOURCE {timestamp:05.2f}s", (frame.shape[1] - 182, 34),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.48, (245, 245, 245), 1, cv2.LINE_AA)

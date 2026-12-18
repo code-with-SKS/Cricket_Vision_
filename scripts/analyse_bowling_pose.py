@@ -13,12 +13,10 @@ from ultralytics import YOLO
 ROOT = Path(__file__).resolve().parents[1]
 
 
-# COCO-17: nose 0; shoulders 5/6; elbows 7/8; wrists 9/10;
-# hips 11/12; knees 13/14; ankles 15/16.
 POINTS = (0, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16)
 HEAD = 0
 LEFT_POINTS = frozenset((5, 7, 9, 11, 13, 15))
-# COCO-17 limb and torso connections, using the same indices as POINTS.
+
 SKELETON = (
     (0, 5), (0, 6), (5, 6),
     (5, 7), (7, 9), (6, 8), (8, 10),
@@ -79,7 +77,7 @@ def choose_initial_person(boxes: np.ndarray, width: int, height: int,
     vertical_offset = np.abs(centers_y - height / 2) / max(1.0, height)
     if view == "side":
         scores = area_score - 0.15 * horizontal_offset
-    else:  # front or auto
+    else:
         scores = 1.2 * area_score - 1.8 * horizontal_offset - 0.15 * vertical_offset
     return int(np.argmax(scores))
 
@@ -111,7 +109,7 @@ def select_person(result, width: int, height: int, view: str,
                                    (boxes[:, 1] + boxes[:, 3]) / 2))
         distances = np.linalg.norm((centers - previous_center) /
                                    np.array([max(1, width), max(1, height)]), axis=1)
-        # Keep the same person through brief detector/tracker ID changes.
+
         nearest = int(np.argmin(distances))
         if distances[nearest] < 0.16:
             selected = nearest
@@ -147,7 +145,7 @@ def draw_pose(frame: np.ndarray, points: np.ndarray, confidence: np.ndarray,
         cv2.line(line_layer, (int(x1), int(y1)), (int(x2), int(y2)),
                  (255, 255, 255), line_width, cv2.LINE_AA)
 
-    # Blend only the skeleton layer so lines look lighter while joint dots stay crisp.
+
     cv2.addWeighted(line_layer, 0.42, frame, 0.58, 0, dst=frame)
 
     for index in POINTS:
@@ -202,7 +200,7 @@ def pose_metrics(points: np.ndarray, confidence: np.ndarray, threshold: float,
     trunk_tilt = missing
     head_offset = missing
     if torso_len > 1e-6 and shoulder_mid is not None and hip_mid is not None:
-        # Signed 2-D lean relative to image vertical; sign is image-left/right.
+
         delta = shoulder_mid - hip_mid
         trunk_tilt = float(math.degrees(math.atan2(delta[0], -delta[1])))
         if visible(0):
@@ -226,8 +224,8 @@ def pose_metrics(points: np.ndarray, confidence: np.ndarray, threshold: float,
         length = float(np.linalg.norm(axis))
         if length < 1e-6:
             return missing
-        # Signed perpendicular knee offset from the hip-to-ankle line,
-        # normalized by that leg's projected length.
+
+
         offset = axis[0] * (points[knee, 1] - points[hip, 1]) - axis[1] * (
             points[knee, 0] - points[hip, 0]
         )
@@ -364,8 +362,7 @@ def find_review_outliers(metric_rows: list[dict[str, float]]) -> list[set[int]]:
             if abs(float(value) - median) > threshold:
                 frame_metrics[i].add(metric)
 
-    # Suppress one-frame detector jitter: require a neighbor, unless the deviation
-    # is exceptionally large (more than twice the robust threshold).
+
     persistent: list[set[str]] = [set() for _ in metric_rows]
     for metric, (floor, _) in REVIEW_METRICS.items():
         indices = [i for i, row in enumerate(metric_rows)
@@ -564,7 +561,7 @@ def main() -> int:
     raised_count = lowered_count = 0
     peak_wrist_y = float("inf")
     try:
-        # First pass runs pose inference and stores only keypoints/metrics, not frames.
+
         while True:
             ok, _frame = cap.read()
             if not ok:

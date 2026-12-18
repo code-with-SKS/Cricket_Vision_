@@ -20,13 +20,12 @@ W, H = 960, 540
 FPS = 25
 N_FRAMES = 120
 
-# Field polygon: inside = in play. The visible top edge is the boundary rope.
+
 BOUNDARY_POLYGON: List[Tuple[float, float]] = [
     (0, 320), (960, 180), (960, 540), (0, 540),
 ]
 
 
-# --- ball trajectories ------------------------------------------------- #
 def traj_outside(t: float) -> Tuple[float, float]:
     """Rises from lower-left, crosses the rope into the stands -> OUT."""
     x = 280 + (780 - 280) * t
@@ -43,7 +42,7 @@ def traj_inside(t: float) -> Tuple[float, float]:
 
 def _grass_background() -> np.ndarray:
     base = np.zeros((H, W, 3), np.uint8)
-    base[:, :] = (48, 120, 48)                      # dark green
+    base[:, :] = (48, 120, 48)
     grad = np.linspace(0, 30, H).reshape(-1, 1, 1)
     base = np.clip(base.astype(np.int16) + grad, 0, 255).astype(np.uint8)
     noise = np.random.randint(-8, 9, (H, W, 3), dtype=np.int16)
@@ -66,16 +65,16 @@ def make_demo_clip(
         frame = bg.copy()
         t = i / (N_FRAMES - 1)
 
-        # boundary rope
+
         pts = np.array(BOUNDARY_POLYGON, np.int32).reshape(-1, 1, 2)
         cv2.polylines(frame, [pts], True, (245, 245, 245), 4)
 
-        # ball: solid disc with a subtle highlight (a clean, high-contrast target)
+
         bx, by = trajectory(t)
         cv2.circle(frame, (int(bx), int(by)), 9, (40, 40, 235), -1)
         cv2.circle(frame, (int(bx) - 3, int(by) - 3), 3, (90, 90, 250), -1)
 
-        # fielder drawn AFTER the ball so it briefly OCCLUDES it near the rope
+
         fielder_center = (500, 300)
         cv2.circle(frame, fielder_center, 34, (70, 70, 90), -1)
         cv2.circle(frame, (fielder_center[0], fielder_center[1] - 40), 18, (90, 90, 110), -1)

@@ -65,14 +65,14 @@ def main():
     for i, f in video_io.iter_frames(args.video):
         if i < args.start or i > args.end:
             writer.write(f); continue
-        # fielder = tallest person
+
         rp = pm.predict(f, conf=0.35, classes=[0], imgsz=640, verbose=False)[0]
         box = None
         for b in rp.boxes:
             xy = b.xyxy[0].tolist()
             if box is None or (xy[3] - xy[1]) > (box[3] - box[1]):
                 box = xy
-        # ball
+
         rb = bm.predict(f, conf=0.1, imgsz=640, verbose=False)[0]
         ball = None
         for b in rb.boxes:
@@ -107,7 +107,7 @@ def main():
             writer.write(f)
     writer.release()
 
-    # re-encode to H.264 if ffmpeg is available
+
     try:
         import imageio_ffmpeg, subprocess
         ff = imageio_ffmpeg.get_ffmpeg_exe()
