@@ -5,3 +5,4 @@ ultralytics
 imageio-ffmpeg
 flask
 inference-sdk
+streamlit>=1.40,<2

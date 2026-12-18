@@ -20,6 +20,17 @@ Start the local web app:
 
 Open <http://127.0.0.1:5000> in a browser. Keep the terminal open while using the app; press `Ctrl+C` to stop it.
 
+## Streamlit web app
+
+The Streamlit interface is in `streamlit_app.py`. Run it locally with:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run streamlit_app.py
+```
+
+To publish it with Streamlit Community Cloud, connect your GitHub account at <https://share.streamlit.io>, create an app from this repository's `main` branch, and set the app file to `streamlit_app.py`. The app downloads the pose checkpoint when first needed. Video analysis runs on the cloud server; use short clips because processing can be slow on CPU.
+
 ## Workflows
 
 - **Batting:** side-on clip, pose tracking, and a smoothed front/back movement estimate.
