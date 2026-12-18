@@ -6,3 +6,4 @@ imageio-ffmpeg
 flask
 inference-sdk
 streamlit>=1.40,<2
+lap>=0.5.12
